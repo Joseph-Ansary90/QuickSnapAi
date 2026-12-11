@@ -1,0 +1,35 @@
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip project
+        run: |
+          rm -rf work && mkdir work
+          unzip -q QuickSnapAI.zip -d work
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Download language data
+        run: |
+          D=work/QuickSnapAI/app/src/main/assets/tessdata
+          mkdir -p $D
+          for L in fas eng; do
+            curl -fL -o $D/$L.traineddata https://github.com/tesseract-ocr/tessdata_fast/raw/main/$L.traineddata
+          done
+          ls -l $D
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: 8.5
+      - name: Build debug APK
+        working-directory: work/QuickSnapAI
+        run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QuickSnapAI-apk
+          path: work/QuickSnapAI/app/build/outputs/apk/debug/*.apk
