@@ -15,13 +15,11 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - name: Download language data
+      - name: Download Persian data
         run: |
           D=work/QuickSnapAI/app/src/main/assets/tessdata
           mkdir -p $D
-          for L in fas eng; do
-            curl -fL -o $D/$L.traineddata https://github.com/tesseract-ocr/tessdata_fast/raw/main/$L.traineddata
-          done
+          curl -fL -o $D/fas.traineddata https://github.com/tesseract-ocr/tessdata_best/raw/main/fas.traineddata
           ls -l $D
       - uses: gradle/actions/setup-gradle@v3
         with:
